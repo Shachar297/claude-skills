@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="__LANG__" dir="__DIR__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A kanban task board for a software project, with To do, In progress and Done columns. Filter cards by agent or search them; open a card for acceptance criteria, dependencies and notes. Deep navy page with solid coloured column headers and a team progress section. Also called a task board, sprint board or work tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#101b45;--card:#0d1739;--line:#243270;--ink:#eef1ff;--mute:#aab4de;--todo:#3b4fd8;--doing:#f7e463;--done:#4fc1c6;--block:#e8452c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{padding-block:clamp(24px,4vw,44px) 12px}
+h1{font:800 clamp(32px,5vw,50px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 10px}
+.sum{color:var(--mute);max-width:68ch;margin:0}
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:22px}
+.bar{display:flex;flex:1 1 280px;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.pct{font:800 26px/1 "Red Hat Display",system-ui,sans-serif}
+.ptxt{color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+input[type=search]{flex:1 1 220px;max-width:340px;height:44px;padding:0 14px;font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+input[type=search]::placeholder{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Red Hat Text",system-ui,sans-serif;display:inline-flex;gap:8px;align-items:center;cursor:pointer;transition:background .15s,color .15s}
+.chip:hover{background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:18px 40px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col h2{margin:0;padding:14px 16px;font:800 19px/1.2 "Red Hat Display",system-ui,sans-serif;display:flex;justify-content:space-between;align-items:baseline;color:#0b1433}
+.col.todo h2{background:var(--todo);color:#fff}
+.col.doing h2{background:var(--doing)}
+.col.done h2{background:var(--done)}
+.list{display:grid;gap:10px;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card.blocked{border-color:var(--block);box-shadow:inset 3px 0 0 var(--block)}
+[dir=rtl] .card.blocked{box-shadow:inset -3px 0 0 var(--block)}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card h3{margin:4px 0 10px;font:600 16px/1.4 "Red Hat Text",system-ui,sans-serif}
+.done .card h3{color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:6px;background:var(--line)}
+.tag.p1{background:#f7e46326;color:var(--doing)}
+.tag.bl{background:var(--block);color:#fff}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:14px;color:var(--mute);padding-block:6px}
+details ul{margin:4px 0 6px;padding-inline-start:20px;font-size:14px}
+details p{margin:4px 0;font-size:14px}
+.k{color:var(--mute);font-size:13px;margin-top:8px}
+.empty{color:var(--mute);font-size:14px;padding:14px 6px;text-align:center}
+.team{border-top:1px solid var(--line);padding-block:28px 48px}
+.team h2{font:800 24px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 0 16px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}
+.row{display:grid;gap:6px}
+.rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rh b{font-weight:600}
+.rh span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.role{color:var(--mute);font-size:14px;margin:0}
+.mini{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--done)}
+.upd{color:var(--mute);font-size:13px;margin-top:22px}
+:focus-visible{outline:2px solid var(--doing);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="ttl">Project board</h1>
+<p class="sum" id="sum"></p>
+<div class="prog"><span class="pct" id="pct">0%</span><div class="bar" id="bar" role="img"></div><span class="ptxt" id="ptxt"></span></div>
+<div class="tools"><input type="search" id="q" aria-label="Search tasks" placeholder="Search tasks"><div class="chips" id="chips"></div></div>
+</header>
+<main id="board"></main>
+<section class="team"><h2 id="th">Team</h2><div class="rows" id="rows"></div><p class="upd" id="upd"></p></section>
+</div>
+<script type="application/json" id="data">__BOARD_JSON__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const HE=/^he/.test(D.lang||'');
+const L=HE?{todo:'לביצוע',doing:'בתהליך',done:'הושלם',all:'כולם',search:'חיפוש משימה',none:'אין כאן משימות',nomatch:'אין משימות שמתאימות לסינון',blocked:'חסום',deps:'תלוי ב',acc:'הגדרת סיום',notes:'הערות',more:'פרטים',team:'צוות',upd:'עודכן',of:(a,b)=>`${a} מתוך ${b} משימות הושלמו`,act:(d,b)=>`${d} בתהליך${b?` · ${b} חסומות`:''}`}
+:{todo:'To do',doing:'In progress',done:'Done',all:'All',search:'Search tasks',none:'Nothing here yet',nomatch:'No tasks match the filter',blocked:'Blocked',deps:'Depends on',acc:'Done when',notes:'Notes',more:'Details',team:'Team',upd:'Updated',of:(a,b)=>`${a} of ${b} tasks done`,act:(d,b)=>`${d} in progress${b?` · ${b} blocked`:''}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#8fb3ff','#ff8fa3','#ffb86b','#c9a7ff','#7fe0e6','#f0e68c','#ff9f7a','#a8d8ff'];
+const AG={};(D.agents||[]).forEach((a,i)=>AG[a.id]={...a,c:/^#[0-9a-f]{3,8}$/i.test(a.color||'')?a.color:PAL[i%PAL.length]});
+const T=D.tasks||[];
+const COLS=['todo','doing','done'];
+let st={q:'',a:''};
+const $=id=>document.getElementById(id);
+
+function card(t){
+  const a=AG[t.owner]||{name:t.owner,c:'#aab4de'};
+  const acc=(t.acceptance||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const dep=(t.depends||[]).length?`<p class="k">${L.deps}: ${t.depends.map(esc).join(', ')}</p>`:'';
+  const det=acc||t.notes?`<details><summary>${L.more}</summary>${acc?`<p class="k">${L.acc}</p><ul>${acc}</ul>`:''}${t.notes?`<p class="k">${L.notes}</p><p>${esc(t.notes)}</p>`:''}</details>`:'';
+  return `<article class="card${t.blocked?' blocked':''}"><div class="top"><span>${esc(t.id)}</span>${t.priority?`<span>${esc(t.priority)}</span>`:''}</div><h3>${esc(t.title)}</h3><div class="tags"><span class="tag"><i class="dot" style="background:${a.c}"></i>${esc(a.name||t.owner)}</span>${t.blocked?`<span class="tag bl">${L.blocked}</span>`:''}${t.priority==='P1'&&t.status!=='done'?`<span class="tag p1">P1</span>`:''}</div>${dep}${det}</article>`;
+}
+
+function match(t){
+  if(st.a&&t.owner!==st.a)return false;
+  if(!st.q)return true;
+  const q=st.q.toLowerCase();
+  return [t.id,t.title,t.notes,...(t.acceptance||[])].join(' ').toLowerCase().includes(q);
+}
+
+function draw(){
+  const f=T.filter(match),filt=!!(st.q||st.a);
+  $('board').innerHTML=COLS.map(s=>{
+    const c=f.filter(t=>t.status===s);
+    return `<section class="col ${s}" aria-label="${L[s]}"><h2><span>${L[s]}</span><span>${c.length}</span></h2><div class="list">${c.length?c.map(card).join(''):`<p class="empty">${filt?L.nomatch:L.none}</p>`}</div></section>`;
+  }).join('');
+  $('chips').innerHTML=[{id:'',name:L.all}].concat(Object.values(AG)).map(a=>`<button class="chip" type="button" data-a="${esc(a.id)}" aria-pressed="${st.a===a.id}">${a.c?`<i class="dot" style="background:${a.c}"></i>`:''}${esc(a.name||a.id)}</button>`).join('');
+}
+
+function head(){
+  document.title=`${D.project||''} board`;
+  $('ttl').textContent=D.project||'';
+  $('sum').textContent=D.summary||'';
+  const n=s=>T.filter(t=>t.status===s).length,tot=T.length||1,dn=n('done'),dg=n('doing'),bl=T.filter(t=>t.blocked).length;
+  $('pct').textContent=Math.round(dn/tot*100)+'%';
+  $('bar').innerHTML=`<i style="width:${dn/tot*100}%;background:var(--done)"></i><i style="width:${dg/tot*100}%;background:var(--doing)"></i>`;
+  $('ptxt').textContent=`${L.of(dn,T.length)} · ${L.act(dg,bl)}`;
+  $('bar').setAttribute('aria-label',L.of(dn,T.length));
+  $('q').placeholder=L.search;$('q').setAttribute('aria-label',L.search);
+  $('th').textContent=L.team;
+  $('rows').innerHTML=Object.values(AG).map(a=>{
+    const mine=T.filter(t=>t.owner===a.id),d=mine.filter(t=>t.status==='done').length;
+    return `<div class="row"><div class="rh"><b><i class="dot" style="display:inline-block;background:${a.c};margin-inline-end:8px"></i>${esc(a.name||a.id)}</b><span>${d}/${mine.length}</span></div>${a.role?`<p class="role">${esc(a.role)}</p>`:''}<div class="mini"><i style="width:${mine.length?d/mine.length*100:0}%"></i></div></div>`;
+  }).join('');
+  $('upd').textContent=D.updated?`${L.upd} ${D.updated}`:'';
+}
+
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim();draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.a=st.a===b.dataset.a?'':b.dataset.a;draw()});
+
+function start(s){
+  if(s&&typeof s==='object'){st.q=typeof s.q==='string'?s.q:'';st.a=AG[s.a]?s.a:''}
+  $('q').value=st.q;head();draw();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
